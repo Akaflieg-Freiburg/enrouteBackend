@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Enroute Backend – API</title>
+  <link rel="stylesheet" href="/webjars/swagger-ui/swagger-ui.css">
+</head>
+<body>
+<div id="swagger-ui"></div>
+<script src="/webjars/swagger-ui/swagger-ui-bundle.js"></script>
+<script>
+  // Shows the hand-written OpenAPI file instead of a description generated from the code.
+  SwaggerUIBundle({
+    dom_id: "#swagger-ui",
+    url: "/openapi/weather-api.yaml",
+    tryItOutEnabled: true
+  });
+</script>
+</body>
+</html>

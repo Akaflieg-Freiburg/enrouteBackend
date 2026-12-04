@@ -1,0 +1,24 @@
+only CEILING 47.4375N 7.7500E: CEILING 4533, column max CLC 34% at 648 m, min CEILING of 3x3 neighbours 581
+step 006, tile N47E007, 289 points
+points with >=1 layer below FL200: 78; layer count histogram 0..: [211, 78, 0, 0, 0, 0]; >3 layers: 0; gaps <150 m between layers: 0
+CEILING < FL200: 93; layers: 78; both: 74 (base at level edge within 100 m: 28, mean |diff| 513 m; interpolated base within 100 m: 30, mean |diff| 512 m); only CEILING: 19; only layers: 4
+HTOP_CON > 0 at 50 points (19 below FL200), a layer top within 100 m of HTOP_CON at 2; 'on top' candidates (top layer ends >300 m below FL200): 75
+47.0000N 7.0000E gnd  507 | CEILING   1246 | HBAS/HTOP_CON   7415/  8001 | CLCL  82 | layers: [ 507- 894 m, 100%, 6 lv]
+47.0000N 7.5000E gnd  609 | CEILING    577 | HBAS/HTOP_CON   8002/  8295 | CLCL  85 | layers: [ 609- 670 m,  90%, 2 lv]
+47.0000N 8.0000E gnd  850 | CEILING  16850 | HBAS/HTOP_CON   -500/  -500 | CLCL   0 | layers:
+47.2500N 7.0000E gnd  975 | CEILING   7578 | HBAS/HTOP_CON   -500/  -500 | CLCL   0 | layers:
+47.2500N 7.5000E gnd  842 | CEILING   7338 | HBAS/HTOP_CON   -500/  -500 | CLCL  54 | layers:
+47.2500N 8.0000E gnd  579 | CEILING   1655 | HBAS/HTOP_CON   -500/  -500 | CLCL  81 | layers: [ 697- 854 m,  82%, 2 lv]
+47.5000N 7.0000E gnd  430 | CEILING   7551 | HBAS/HTOP_CON   -500/  -500 | CLCL   0 | layers:
+47.5000N 7.5000E gnd  434 | CEILING   9850 | HBAS/HTOP_CON   -500/  -500 | CLCL   0 | layers:
+47.5000N 8.0000E gnd  462 | CEILING    849 | HBAS/HTOP_CON   -500/  -500 | CLCL  86 | layers: [ 583- 846 m,  90%, 3 lv]
+47.7500N 7.0000E gnd  497 | CEILING   7525 | HBAS/HTOP_CON   -500/  -500 | CLCL   0 | layers:
+47.7500N 7.5000E gnd  233 | CEILING   5457 | HBAS/HTOP_CON   -500/  -500 | CLCL   7 | layers: [5314-5607 m,  51%, 1 lv]
+47.7500N 8.0000E gnd 1004 | CEILING  11495 | HBAS/HTOP_CON   -500/  -500 | CLCL   0 | layers:
+48.0000N 7.0000E gnd  983 | CEILING   6201 | HBAS/HTOP_CON   -500/  -500 | CLCL   0 | layers: [5987-6271 m,  52%, 1 lv]
+48.0000N 7.5000E gnd  196 | CEILING   5752 | HBAS/HTOP_CON   -500/  -500 | CLCL  25 | layers: [5302-5597 m,  52%, 1 lv]
+48.0000N 7.8125E gnd  247 | CEILING   5953 | HBAS/HTOP_CON   5632/  5923 | CLCL  10 | layers: [5623-5916 m,  52%, 1 lv]
+48.0000N 8.0000E gnd  694 | CEILING  15524 | HBAS/HTOP_CON   -500/  -500 | CLCL   0 | layers:
+interpolated base - CEILING: median |diff| 187 m, p75 573 m, p90 1545 m, min -3367 m, max 574 m
+profile 48.0000N 7.8125E (mid height m: CLC %): 5477:9 5770:52 6063:19 6356:9 6650:4
+profile 48.0000N 7.5000E (mid height m: CLC %): 446:13 4861:5 5155:5 5450:52 5744:4 6039:3

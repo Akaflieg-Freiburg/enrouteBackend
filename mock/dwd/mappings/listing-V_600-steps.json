@@ -1,0 +1,8 @@
+{
+  "request": { "method": "GET", "url": "/weather/nwp/v1/m/icon-eu/p/V/lvt1/100/lv1/60000/r/2026-12-01T06:00/s/" },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "text/html" },
+    "bodyFileName": "listings/V_600-steps.html"
+  }
+}

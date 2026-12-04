@@ -1,0 +1,459 @@
+openapi: 3.0.3
+info:
+  title: Enroute Weather API
+  version: 1.0.0
+  description: |
+    Weather forecast data for Enroute Flight Navigation.
+
+    The API delivers model forecast data on a fixed grid of tiles. Each tile covers
+    1° latitude × 1° longitude and is identified by its south-west corner, for example
+    `N47E007`. Clients compute the IDs of the tiles they need locally. For privacy
+    reasons the API never receives exact user positions.
+
+    Forecast times are addressed as absolute full hours in UTC, for example
+    `2026-10-25T10Z`. The times that can currently be requested are reported by
+    `/availability` (`availableTimes`): the current full hour and the following hours.
+
+    This JSON API is intended for development and testing. It favours readability
+    over size. A compact binary format for production use will be added later.
+
+    Data source: Deutscher Wetterdienst (DWD), model ICON-EU, covering Europe. The data is free to use,
+    including commercial use, but the source must be attributed.
+servers:
+  - url: /weather-api/v1
+    description: Relative to the host running the service
+
+tags:
+  - name: availability
+    description: What can currently be requested.
+  - name: tiles
+    description: Forecast data for individual tiles.
+
+paths:
+  /availability:
+    get:
+      tags: [availability]
+      operationId: getWeatherAvailability
+      summary: What can currently be requested
+      description: |
+        Returns which forecast times, parameters and areas are currently available.
+        Clients can use this to decide which requests make sense, but it is not
+        required before requesting tile data.
+      responses:
+        '200':
+          description: Currently available model run, times, parameters and area.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeatherAvailability'
+        '503':
+          $ref: '#/components/responses/NoDataAvailable'
+
+  /tiles/{tileId}/times/{times}:
+    get:
+      tags: [tiles]
+      operationId: getWeatherTile
+      summary: Forecast data for one tile
+      description: |
+        Returns forecast data for one tile and one or more forecast times.
+
+        Examples:
+        - `/tiles/N47E007/times/2026-10-25T10Z` – weather at 10:00 UTC
+        - `/tiles/N47E007/times/2026-10-25T10Z..2026-10-25T16Z` – every hour from 10:00 to 16:00 UTC
+        - `/tiles/N47E007/times/2026-10-25T10Z,2026-10-25T13Z` – 10:00 and 13:00 UTC
+      parameters:
+        - name: tileId
+          in: path
+          required: true
+          description: ID of the tile.
+          schema:
+            $ref: '#/components/schemas/TileId'
+        - name: times
+          in: path
+          required: true
+          description: |
+            Forecast times as full hours in UTC. Each time is written as
+            `YYYY-MM-DDTHHZ`; the long forms `YYYY-MM-DDTHH:00Z` and
+            `YYYY-MM-DDTHH:00:00Z` are accepted as well.
+            - Single time: `2026-10-25T10Z`
+            - Range, every full hour, inclusive: `2026-10-25T10Z..2026-10-25T16Z`
+            - List: `2026-10-25T10Z,2026-10-25T13Z`
+
+            Lists are sorted and duplicates removed. Each time must be within the
+            range reported by `/availability` (`availableTimes`).
+          schema:
+            type: string
+            maxLength: 1000
+            example: '2026-10-25T10Z..2026-10-25T16Z'
+        - name: parameters
+          in: query
+          required: false
+          description: |
+            Comma-separated list of weather parameters to include.
+            If omitted, all available parameters are returned.
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/ParameterName'
+      responses:
+        '200':
+          description: Forecast data for the tile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeatherTile'
+        '400':
+          description: |
+            Invalid request, for example a malformed tile ID, an invalid time
+            notation, a range whose end is before its start, or an unknown parameter.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: |
+            The tile is not completely inside the covered area, or at least one
+            requested time is not available.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          $ref: '#/components/responses/NoDataAvailable'
+
+components:
+
+  responses:
+    NoDataAvailable:
+      description: |
+        No processed model run is available yet, for example directly after the
+        first start of the service.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+
+  schemas:
+    TileId:
+      type: string
+      pattern: '^[NS][0-9]{2}[EW][0-9]{3}$'
+      example: N47E007
+      description: |
+        Identifies a tile of 1° × 1°. The ID names the south-west corner of the tile:
+        hemisphere letter (`N`/`S`) and whole degrees of latitude (2 digits), followed by
+        hemisphere letter (`E`/`W`) and whole degrees of longitude (3 digits).
+        Example: `N47E007` covers 47°N to 48°N and 7°E to 8°E.
+
+    ParameterName:
+      type: string
+      enum: [wind, cloudCover]
+      description: |
+        Name of a weather parameter.
+        - `wind`: wind direction and wind speed at several levels.
+        - `cloudCover`: cloud cover of the low, medium and high cloud layers, in oktas.
+
+        Further parameters (for example `ceiling`) will be added in later versions.
+
+    WeatherAvailability:
+      type: object
+      required: [source, model, modelRun, availableTimes, availableParameters, coverage]
+      properties:
+        source:
+          $ref: '#/components/schemas/Source'
+        model:
+          type: string
+          example: ICON-EU
+          description: Name of the weather model the data comes from.
+        modelRun:
+          type: string
+          format: date-time
+          example: '2026-10-25T06:00:00Z'
+          description: Start time (UTC) of the model run the data comes from. For information only.
+        availableTimes:
+          $ref: '#/components/schemas/TimeRange'
+        availableParameters:
+          type: array
+          description: Parameters that can be requested, with their levels.
+          items:
+            $ref: '#/components/schemas/ParameterInfo'
+        coverage:
+          type: array
+          description: |
+            Areas for which data is available, aligned to whole tiles. Tiles that are
+            not completely inside one of these areas return `404`.
+          items:
+            $ref: '#/components/schemas/BoundingBox'
+
+    TimeRange:
+      type: object
+      required: [from, to]
+      description: |
+        Range of forecast times (full hours, UTC) that can currently be requested,
+        inclusive. Every full hour in between is available.
+      properties:
+        from:
+          type: string
+          format: date-time
+          example: '2026-10-25T10:00:00Z'
+          description: First available time. Normally the current full hour.
+        to:
+          type: string
+          format: date-time
+          example: '2026-10-25T16:00:00Z'
+          description: Last available time.
+
+    ParameterInfo:
+      type: object
+      required: [name, description]
+      properties:
+        name:
+          $ref: '#/components/schemas/ParameterName'
+        description:
+          type: string
+          example: Wind direction and wind speed
+          description: Human-readable description of the parameter.
+        levels:
+          type: array
+          description: |
+            Levels for which the parameter is available. Only present for parameters
+            that are given per level, such as `wind`. Not present for `cloudCover`,
+            which is always given for the low, medium and high cloud layer.
+          items:
+            $ref: '#/components/schemas/Level'
+
+    WeatherTile:
+      type: object
+      required: [source, model, modelRun, tileId, boundingBox, gridSpacing, timeSlices]
+      description: One tile over all requested times.
+      properties:
+        source:
+          $ref: '#/components/schemas/Source'
+        model:
+          type: string
+          example: ICON-EU
+          description: Name of the weather model the data comes from.
+        modelRun:
+          type: string
+          format: date-time
+          example: '2026-10-25T06:00:00Z'
+          description: Start time (UTC) of the model run the data comes from. For information only.
+        tileId:
+          $ref: '#/components/schemas/TileId'
+        boundingBox:
+          $ref: '#/components/schemas/BoundingBox'
+        gridSpacing:
+          $ref: '#/components/schemas/GridSpacing'
+        timeSlices:
+          type: array
+          description: One slice per requested time, in ascending order.
+          items:
+            $ref: '#/components/schemas/TileTimeSlice'
+
+    TileTimeSlice:
+      type: object
+      required: [validTime, gridPoints]
+      description: The grid of the tile at one point in time.
+      properties:
+        validTime:
+          type: string
+          format: date-time
+          example: '2026-10-25T11:00:00Z'
+          description: Absolute time (UTC) for which the values of this slice are valid.
+        gridPoints:
+          type: array
+          description: |
+            All grid points of the tile. Points on the edge of a tile also appear in
+            the neighbouring tile, so clients can interpolate across tile borders.
+            Ordered from south to north, and within the same latitude from west to east.
+          items:
+            $ref: '#/components/schemas/GridPoint'
+
+    GridPoint:
+      type: object
+      required: [latitude, longitude]
+      description: |
+        Values at one grid point of the model. Contains one property per requested
+        parameter. Parameters that were not requested are omitted.
+      properties:
+        latitude:
+          type: number
+          format: double
+          example: 47.9375
+          description: Latitude of the grid point in decimal degrees (WGS84), positive north.
+        longitude:
+          type: number
+          format: double
+          example: 7.8125
+          description: Longitude of the grid point in decimal degrees (WGS84), positive east.
+        wind:
+          type: array
+          description: Wind at each available level. Present only if `wind` was requested.
+          items:
+            $ref: '#/components/schemas/Wind'
+        cloudCover:
+          $ref: '#/components/schemas/CloudCover'
+
+    Wind:
+      type: object
+      required: [level, windSpeed]
+      properties:
+        level:
+          $ref: '#/components/schemas/Level'
+        windDirection:
+          type: integer
+          format: int32
+          minimum: 10
+          maximum: 360
+          multipleOf: 10
+          nullable: true
+          example: 250
+          description: |
+            Direction the wind is blowing **from**, in degrees relative to true north,
+            rounded to the nearest 10 degrees as usual in aviation (for example in METAR).
+            North is `360`, east is `90`. `null` if the wind is calm (`windSpeed` below 0.5).
+        windSpeed:
+          type: number
+          format: double
+          minimum: 0
+          multipleOf: 0.5
+          example: 7.5
+          description: Wind speed in metres per second (m/s), rounded to steps of 0.5 m/s.
+
+    CloudCover:
+      type: object
+      required: [low, medium, high]
+      description: |
+        Cloud cover of the three cloud layers, in oktas (eighths of the sky covered):
+        0 = clear, 1–2 = few, 3–4 = scattered, 5–7 = broken, 8 = overcast.
+        Present only if `cloudCover` was requested.
+
+        The layers follow the model's definition, based on pressure: low clouds
+        roughly below 2,000 m (about 6,500 ft), medium clouds roughly between
+        2,000 m and 6,000 m, high clouds above. The model does not provide the
+        exact cloud base.
+      properties:
+        low:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 8
+          example: 5
+          description: Cloud cover of the low cloud layer, in oktas.
+        medium:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 8
+          example: 2
+          description: Cloud cover of the medium cloud layer, in oktas.
+        high:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 8
+          example: 0
+          description: Cloud cover of the high cloud layer, in oktas.
+
+    Level:
+      type: object
+      required: [type, value, unit]
+      description: Vertical level a value refers to.
+      properties:
+        type:
+          type: string
+          enum: [HEIGHT_ABOVE_GROUND, PRESSURE]
+          description: |
+            - `HEIGHT_ABOVE_GROUND`: fixed height above the terrain, for example 10 m.
+            - `PRESSURE`: pressure level in the atmosphere, for example 850 hPa.
+              The altitude of a pressure level depends on the current weather
+              (850 hPa is roughly 1,500 m / 5,000 ft in standard atmosphere).
+        value:
+          type: number
+          format: double
+          example: 850
+          description: Numerical value of the level in the given unit.
+        unit:
+          type: string
+          enum: [m, hPa]
+          description: Unit of `value`. Metres for heights, hectopascal for pressure levels.
+
+    BoundingBox:
+      type: object
+      required: [south, west, north, east]
+      description: Geographic extent in decimal degrees (WGS84).
+      properties:
+        south:
+          type: number
+          format: double
+          example: 47.0
+          description: Southern boundary (minimum latitude).
+        west:
+          type: number
+          format: double
+          example: 7.0
+          description: Western boundary (minimum longitude).
+        north:
+          type: number
+          format: double
+          example: 48.0
+          description: Northern boundary (maximum latitude).
+        east:
+          type: number
+          format: double
+          example: 8.0
+          description: Eastern boundary (maximum longitude).
+
+    GridSpacing:
+      type: object
+      required: [latitudeDegrees, longitudeDegrees]
+      description: Distance between neighbouring grid points of the model.
+      properties:
+        latitudeDegrees:
+          type: number
+          format: double
+          example: 0.0625
+          description: Distance between grid points in north-south direction, in degrees.
+        longitudeDegrees:
+          type: number
+          format: double
+          example: 0.0625
+          description: Distance between grid points in east-west direction, in degrees.
+
+    Source:
+      type: object
+      required: [name, attribution]
+      description: Origin of the data. Must be shown to users of the data.
+      properties:
+        name:
+          type: string
+          example: Deutscher Wetterdienst (DWD)
+          description: Name of the data provider.
+        attribution:
+          type: string
+          example: 'Data basis: Deutscher Wetterdienst, ICON-EU model'
+          description: Attribution text that must be displayed wherever the data is shown.
+
+    Problem:
+      type: object
+      description: Error details according to RFC 9457 (Problem Details for HTTP APIs).
+      properties:
+        type:
+          type: string
+          format: uri
+          description: URI identifying the type of problem.
+        title:
+          type: string
+          description: Short, human-readable summary of the problem.
+        status:
+          type: integer
+          format: int32
+          description: HTTP status code.
+        detail:
+          type: string
+          description: Human-readable explanation specific to this occurrence of the problem.
+        instance:
+          type: string
+          format: uri
+          description: URI identifying this specific occurrence of the problem.

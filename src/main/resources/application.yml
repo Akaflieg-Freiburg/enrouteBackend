@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: enroute-backend
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  compression:
+    enabled: true
+    mime-types: application/json,application/problem+json
+  # Access logs stay off: no IP addresses or requested tiles are logged.
+  tomcat:
+    accesslog:
+      enabled: false
+
+management:
+  endpoint:
+    health:
+      show-details: always
+
+weather:
+  dwd:
+    base-url: https://opendata.dwd.de
+    model-path: /weather/nwp/v1/m/icon-eu/p
+    download-pause: 500ms
+    timeout: 60s
+  importer:
+    scheduler-enabled: true
+    check-interval: 15m
+    # Steps 0..12 h of each run, so "now to +6 h" is covered until the next run is ready.
+    last-step: 12
+    # work-dir: /var/tmp/enroute-backend
+  api:
+    lead-hours: 6
+  # Area to keep; without it the largest regular grid inside the ICON-EU model area is kept
+  # (computed from the cell centres; about 25.1° W–63.7° E, 25.1° N–71.4° N).
+  # area:
+  #   south: 47
+  #   west: 5
+  #   north: 55
+  #   east: 16
