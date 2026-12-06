@@ -45,7 +45,6 @@ Base path `/weather-api/v1`:
 | `GET /tiles/N47E007/times/2026-11-28T13Z` | One tile, one time |
 | `GET /tiles/N47E007/times/2026-11-28T13Z..2026-11-28T19Z` | Range, every full hour, inclusive |
 | `GET /tiles/N47E007/times/2026-11-28T13Z,2026-11-28T16Z` | List |
-| `…?parameters=wind,cloudCover` | Only selected parameters |
 
 Tiles are 1° × 1°, named after their south-west corner. Only tiles completely inside the covered
 area are served. Times are full hours in UTC: the current hour up to 6 hours ahead.

@@ -11,7 +11,8 @@ public record DwdGrid(String uuid, float[] latitudes, float[] longitudes) {
     public DwdGrid {
         if (latitudes.length != longitudes.length || latitudes.length == 0) {
             throw new IllegalArgumentException(
-                    "Need the same number of latitudes and longitudes, got " + latitudes.length + "/" + longitudes.length);
+                    "Need the same number of latitudes and longitudes, got " + latitudes.length + "/" + longitudes.length
+            );
         }
     }
 
@@ -21,22 +22,7 @@ public record DwdGrid(String uuid, float[] latitudes, float[] longitudes) {
 
     /** Smallest box containing all cell centres. */
     public GeoBox bounds() {
-        return new GeoBox(min(latitudes), min(longitudes), max(latitudes), max(longitudes));
-    }
-
-    private static float min(float[] values) {
-        float min = Float.POSITIVE_INFINITY;
-        for (float value : values) {
-            min = Math.min(min, value);
-        }
-        return min;
-    }
-
-    private static float max(float[] values) {
-        float max = Float.NEGATIVE_INFINITY;
-        for (float value : values) {
-            max = Math.max(max, value);
-        }
-        return max;
+        return new GeoBox(FloatArrays.min(latitudes), FloatArrays.min(longitudes),
+                FloatArrays.max(latitudes), FloatArrays.max(longitudes));
     }
 }

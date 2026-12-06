@@ -9,20 +9,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
+import lombok.experimental.UtilityClass;
 
 /**
  * Parses the time notation of the tiles endpoint: a single full hour, an inclusive range
  * {@code a..b}, or a list {@code a,b,c}. Result is sorted and free of duplicates.
  */
-public final class TimeSelection {
+@UtilityClass
+public class TimeSelection {
 
     /** Longer ranges cannot be served anyway; the limit keeps expansion cheap. */
     static final int MAX_HOURS = 1000;
 
     private static final Pattern TIME = Pattern.compile("(\\d{4}-\\d{2}-\\d{2})T(\\d{2})(?::00(?::00)?)?Z");
-
-    private TimeSelection() {
-    }
 
     public static List<Instant> parse(String text) {
         int range = text.indexOf("..");
@@ -63,7 +62,7 @@ public final class TimeSelection {
         }
         try {
             return LocalDateTime.parse(matcher.group(1) + "T" + matcher.group(2) + ":00").toInstant(ZoneOffset.UTC);
-        } catch (DateTimeParseException e) {
+        } catch (DateTimeParseException _) {
             throw new InvalidRequestException("Invalid time '" + text + "'");
         }
     }

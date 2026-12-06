@@ -1,10 +1,9 @@
 package de.akaflieg_freiburg.enroute.backend.weather.service;
 
-import static de.akaflieg_freiburg.enroute.backend.weather.service.ApiMapping.utc;
+import static de.akaflieg_freiburg.enroute.backend.weather.service.ApiConversions.utc;
 
 import de.akaflieg_freiburg.enroute.backend.weather.api.model.GridPoint;
 import de.akaflieg_freiburg.enroute.backend.weather.api.model.GridSpacing;
-import de.akaflieg_freiburg.enroute.backend.weather.api.model.ParameterName;
 import de.akaflieg_freiburg.enroute.backend.weather.api.model.TileTimeSlice;
 import de.akaflieg_freiburg.enroute.backend.weather.api.model.WeatherTile;
 import de.akaflieg_freiburg.enroute.backend.weather.grid.LatLonGrid;
@@ -16,11 +15,9 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
-import org.springframework.util.CollectionUtils;
 
-/** Cuts one tile out of the current run for the requested times and parameters. */
+/** Cuts one tile out of the current run for the requested times, with all parameters. */
 @Service
 @RequiredArgsConstructor
 public class WeatherTileService {
@@ -34,10 +31,9 @@ public class WeatherTileService {
      * Malformed input is rejected before data is looked at, so it is reported as 400 even while no
      * data is available.
      */
-    public WeatherTile tile(String tileIdText, String timesText, @Nullable List<ParameterName> names) {
+    public WeatherTile tile(String tileIdText, String timesText) {
         TileId tileId = parseTile(tileIdText);
         List<Instant> times = TimeSelection.parse(timesText);
-        List<WeatherParameter> selected = filterParameters(names);
 
         WeatherSnapshot snapshot = snapshots.current();
         for (Instant time : times) {
@@ -52,40 +48,34 @@ public class WeatherTileService {
 
         var timeSlices = new ArrayList<TileTimeSlice>(times.size());
         for (Instant time : times) {
-            timeSlices.add(new TileTimeSlice(utc(time), gridPoints(tile, snapshot.fieldsAt(time), selected)));
+            timeSlices.add(new TileTimeSlice(utc(time), gridPoints(tile, snapshot.fieldsAt(time))));
         }
         return new WeatherTile(
-                ApiMapping.source(),
+                ApiConversions.source(),
                 snapshot.run().model(),
                 utc(snapshot.run().runTime()),
                 tileId.toString(),
-                ApiMapping.boundingBox(tileId.box()),
+                ApiConversions.boundingBox(tileId.box()),
                 new GridSpacing(grid.latStep(), grid.lonStep()),
                 timeSlices);
     }
 
-    private static List<GridPoint> gridPoints(SubGrid tile, EncodedFields fields, List<WeatherParameter> selected) {
+    private List<GridPoint> gridPoints(SubGrid tile, EncodedFields fields) {
         LatLonGrid tileGrid = tile.grid();
         var points = new ArrayList<GridPoint>(tileGrid.size());
         for (int row = 0; row < tileGrid.rows(); row++) {
             for (int col = 0; col < tileGrid.cols(); col++) {
-                var point = new GridPoint(round(tileGrid.latitude(row)), round(tileGrid.longitude(col)));
-                point.setWind(null);
+                var point = new GridPoint()
+                        .latitude(round(tileGrid.latitude(row)))
+                        .longitude(round(tileGrid.longitude(col)));
                 int index = tile.parentIndex(row, col);
-                for (WeatherParameter parameter : selected) {
+                for (WeatherParameter parameter : parameters) {
                     parameter.writeTo(point, fields, index);
                 }
                 points.add(point);
             }
         }
         return points;
-    }
-
-    private List<WeatherParameter> filterParameters(@Nullable List<ParameterName> names) {
-        if (CollectionUtils.isEmpty(names)) {
-            return parameters;
-        }
-        return parameters.stream().filter(p -> names.contains(p.name())).toList();
     }
 
     private static TileId parseTile(String text) {

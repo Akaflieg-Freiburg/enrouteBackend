@@ -29,7 +29,7 @@ class AvailabilityServiceTest {
         assertThat(availability.getAvailableParameters()).extracting(ParameterInfo::getName)
                 .containsExactly(ParameterName.WIND, ParameterName.CLOUD_COVER);
         assertThat(availability.getAvailableParameters().get(0).getLevels()).hasSize(6);
-        assertThat(availability.getAvailableParameters().get(1).getLevels()).isNull();
+        assertThat(availability.getAvailableParameters().get(1).getLevels()).isEmpty();
         assertThat(availability.getCoverage()).containsExactly(new BoundingBox(46.0, 6.0, 49.0, 10.0));
     }
 }

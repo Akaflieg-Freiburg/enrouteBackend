@@ -31,7 +31,7 @@ class ImportIntegrationTest {
     private Clock clock;
 
     @Test
-    void importsMockRunAndServesTile() throws Exception {
+    void importsMockRunAndServesTile() {
         ModelRun run = runUpdater.importNewestRun().orElseThrow();
 
         assertThat(run.hours()).hasSize(7);

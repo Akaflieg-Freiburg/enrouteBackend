@@ -27,7 +27,10 @@ public class WeatherSnapshotProvider {
             throw new NoDataAvailableException("The available model run does not cover the current hour " + currentHour);
         }
         Instant lastRequestableHour = currentHour.plus(Duration.ofHours(properties.api().leadHours()));
-        return new WeatherSnapshot(run, currentHour,
-                lastRequestableHour.isAfter(run.lastValidTime()) ? run.lastValidTime() : lastRequestableHour);
+        return new WeatherSnapshot(
+                run,
+                currentHour,
+                lastRequestableHour.isAfter(run.lastValidTime()) ? run.lastValidTime() : lastRequestableHour
+        );
     }
 }

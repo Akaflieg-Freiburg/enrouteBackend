@@ -5,6 +5,7 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Optional;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -59,13 +60,13 @@ public record DwdVariable(String name, @Nullable Integer pressureLevel) {
     public static Optional<Instant> parseRunDirectory(String name) {
         try {
             return Optional.of(RUN_FORMAT.parse(name, Instant::from));
-        } catch (DateTimeParseException e) {
+        } catch (DateTimeParseException _) {
             return Optional.empty();
         }
     }
 
     @Override
-    public String toString() {
+    public @NonNull String toString() {
         return pressureLevel == null ? name : name + "@" + pressureLevel + "hPa";
     }
 }
