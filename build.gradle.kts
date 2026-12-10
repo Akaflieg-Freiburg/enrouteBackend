@@ -22,18 +22,18 @@ repositories {
     }
 }
 
-val netcdfVersion = "5.11.0"
+val netcdfVersion = "5.11.1"
 
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("io.micrometer:micrometer-registry-prometheus")
+    implementation("org.webjars:swagger-ui:5.36.0")
+    implementation("org.webjars:webjars-locator-lite")
     implementation("edu.ucar:grib:$netcdfVersion")
     implementation("edu.ucar:cdm-core:$netcdfVersion")
     runtimeOnly("edu.ucar:libaec-native:5.9.1")
-    implementation("org.webjars:swagger-ui:5.36.0")
-    implementation("org.webjars:webjars-locator-lite")
     compileOnly("org.projectlombok:lombok")
     annotationProcessor("org.projectlombok:lombok")
 
