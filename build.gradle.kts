@@ -28,6 +28,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
+    implementation("io.micrometer:micrometer-registry-prometheus")
     implementation("edu.ucar:grib:$netcdfVersion")
     implementation("edu.ucar:cdm-core:$netcdfVersion")
     runtimeOnly("edu.ucar:libaec-native:5.9.1")
@@ -41,7 +42,7 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
     testImplementation("org.testcontainers:testcontainers-junit-jupiter")
     testImplementation("org.wiremock.integrations.testcontainers:wiremock-testcontainers-module:1.0-alpha-15")
-    testImplementation("com.atlassian.oai:swagger-request-validator-core:3.0.0")
+    testImplementation("com.atlassian.oai:openapi-request-validator-core:3.0.0")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 

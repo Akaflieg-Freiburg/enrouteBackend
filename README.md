@@ -50,6 +50,7 @@ Tiles are 1° × 1°, named after their south-west corner. Only tiles completely
 area are served. Times are full hours in UTC: the current hour up to 6 hours ahead.
 
 Health: `GET /actuator/health` (always `UP`, shows the loaded model run).
+Metrics: `GET /actuator/prometheus`. No other actuator endpoints are exposed.
 
 **Swagger UI:** http://localhost:8080/swagger-ui.html – shows `weather-api.yaml` and sends requests
 to the running server ("Try it out"). The YAML file itself is served at

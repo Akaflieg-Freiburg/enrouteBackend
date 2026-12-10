@@ -110,6 +110,7 @@ Die Daten liegen **nur im Arbeitsspeicher**.
   - `/tiles/N47E007/times/2026-10-25T10Z..2026-10-25T16Z` – Bereich (inklusive, stündlich)
   - `/tiles/N47E007/times/2026-10-25T10Z,2026-10-25T13Z` – Liste (sortiert, ohne Duplikate)
 - `GET /actuator/health`
+- `GET /actuator/prometheus` – Metriken
 
 **Zeiten:** Absolute volle Stunden in UTC (`YYYY-MM-DDTHHZ`, auch `…THH:00Z` und `…THH:00:00Z`). Absolute statt relativer Stunden, damit eine URL eindeutig bleibt (kein Wechsel an der Stundengrenze, später cachebar). Abrufbar sind die Zeiten aus `/availability`; andere liefern 404. Deckt der Lauf die aktuelle Stunde nicht mehr ab, antwortet die API mit 503. Jede Vorhersage enthält ihre Gültigkeitszeit (`validTime`). Der Modelllauf steht nur zur Information in der Antwort.
 
