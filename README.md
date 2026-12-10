@@ -93,6 +93,9 @@ temporary Docker container. `AREA` and `LAST_STEP` can be overridden by environm
 Tests annotated with `@WithDwdMock` start the WireMock mock with Testcontainers by themselves (one
 container per test run). All other tests run without Docker.
 
+GitHub Actions runs the tests on every pull request and every push to `main`
+(`.github/workflows/test.yml`). If they fail, the HTML test report is attached to the run.
+
 `RegridderDwdComparisonTest` compares our regridding with the regular grid DWD published until
 November 2026. Its fixtures in `src/test/resources/regrid/` were
 extracted once from run 2026-12-01 06 UTC (source: Deutscher Wetterdienst). DWD no longer publishes
