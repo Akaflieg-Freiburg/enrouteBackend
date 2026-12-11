@@ -55,7 +55,8 @@ public class RunProcessor {
     }
 
     /** Downloads every variable of one forecast step, converts it to the configured area and encodes it. */
-    private EncodedFields processStep(WorkDirectory workDir, Instant runTime, int step, Regridder regridder, SubGrid area) {
+    private EncodedFields processStep(WorkDirectory workDir, Instant runTime, int step,
+                                      Regridder regridder, SubGrid area) {
         var encoded = new ArrayList<EncodedFields>();
         for (WeatherParameter parameter : parameters) {
             var valuesByVariable = new HashMap<DwdVariable, float[]>();

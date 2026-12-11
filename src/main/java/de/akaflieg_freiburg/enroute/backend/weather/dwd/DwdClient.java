@@ -61,7 +61,8 @@ public class DwdClient {
                     if (!response.getStatusCode().is2xxSuccessful()) {
                         throw new DwdException("Listing " + directory + " failed: " + response.getStatusCode());
                     }
-                    return Optional.of(parseListing(new String(response.getBody().readAllBytes(), StandardCharsets.UTF_8)));
+                    String html = new String(response.getBody().readAllBytes(), StandardCharsets.UTF_8);
+                    return Optional.of(parseListing(html));
                 });
     }
 

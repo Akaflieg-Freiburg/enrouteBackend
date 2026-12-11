@@ -1,5 +1,6 @@
 plugins {
     java
+    checkstyle
     id("org.springframework.boot") version "4.2.0"
     id("io.spring.dependency-management") version "1.1.7"
     id("org.openapi.generator") version "7.28.0"
@@ -80,6 +81,17 @@ sourceSets {
 
 tasks.compileJava {
     dependsOn(tasks.openApiGenerate)
+}
+
+checkstyle {
+    toolVersion = "14.5.0"
+    // Warnings would be ignored; every rule in the config is meant to be followed.
+    maxWarnings = 0
+}
+
+// Only our own code: the generated API classes are not ours to fix.
+tasks.checkstyleMain {
+    source = fileTree("src/main/java")
 }
 
 tasks.withType<Test> {

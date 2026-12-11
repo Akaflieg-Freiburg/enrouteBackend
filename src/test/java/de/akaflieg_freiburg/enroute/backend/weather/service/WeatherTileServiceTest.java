@@ -25,7 +25,10 @@ class WeatherTileServiceTest {
                 .tile("N47E007", "2026-10-25T09Z,2026-10-25T12Z");
 
         assertThat(tile.getTimeSlices()).extracting(TileTimeSlice::getValidTime)
-                .containsExactly(OffsetDateTime.parse("2026-10-25T09:00:00Z"), OffsetDateTime.parse("2026-10-25T12:00:00Z"));
+                .containsExactly(
+                        OffsetDateTime.parse("2026-10-25T09:00:00Z"),
+                        OffsetDateTime.parse("2026-10-25T12:00:00Z")
+                );
         assertThat(speedAt(tile, 0)).isEqualTo(speedOfStep(3));
         assertThat(speedAt(tile, 1)).isEqualTo(speedOfStep(6));
     }

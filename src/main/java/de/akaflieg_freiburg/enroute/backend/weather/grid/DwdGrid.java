@@ -11,7 +11,8 @@ public record DwdGrid(String uuid, float[] latitudes, float[] longitudes) {
     public DwdGrid {
         if (latitudes.length != longitudes.length || latitudes.length == 0) {
             throw new IllegalArgumentException(
-                    "Need the same number of latitudes and longitudes, got " + latitudes.length + "/" + longitudes.length
+                    "Need the same number of latitudes and longitudes, got "
+                            + latitudes.length + "/" + longitudes.length
             );
         }
     }

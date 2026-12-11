@@ -93,8 +93,11 @@ temporary Docker container. `AREA` and `LAST_STEP` can be overridden by environm
 Tests annotated with `@WithDwdMock` start the WireMock mock with Testcontainers by themselves (one
 container per test run). All other tests run without Docker.
 
-GitHub Actions runs the tests on every pull request and every push to `main`
-(`.github/workflows/test.yml`). If they fail, the HTML test report is attached to the run.
+`./gradlew check` runs the tests and Checkstyle (rules in `config/checkstyle/checkstyle.xml`, matched
+to the existing code: e.g. no `*` imports, one sorted import block, at most 120 characters per line).
+
+GitHub Actions runs `./gradlew check` on every pull request and every push to `main`
+(`.github/workflows/test.yml`). If it fails, the test and Checkstyle reports are attached to the run.
 
 `RegridderDwdComparisonTest` compares our regridding with the regular grid DWD published until
 November 2026. Its fixtures in `src/test/resources/regrid/` were
