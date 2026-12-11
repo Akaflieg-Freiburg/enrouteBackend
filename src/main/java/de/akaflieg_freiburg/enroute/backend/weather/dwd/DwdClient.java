@@ -11,12 +11,14 @@ import java.util.LinkedHashSet;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 /** Reads directory listings and downloads files from the DWD open data server (or its mock). */
+@Slf4j
 @Component
 public class DwdClient {
 
@@ -42,6 +44,7 @@ public class DwdClient {
                 .build();
         this.modelPath = dwd.modelPath();
         this.pauseMillis = dwd.downloadPause().toMillis();
+        log.info("DWD base Url: {}", dwd.baseUrl());
     }
 
     /**
@@ -53,12 +56,13 @@ public class DwdClient {
                 .uri(modelPath + "/" + directory)
                 .exchange((request, response) -> {
                     if (response.getStatusCode() == HttpStatus.NOT_FOUND) {
-                        return Optional.<Set<String>>empty();
+                        return Optional.empty();
                     }
                     if (!response.getStatusCode().is2xxSuccessful()) {
                         throw new DwdException("Listing " + directory + " failed: " + response.getStatusCode());
                     }
-                    return Optional.of(parseListing(new String(response.getBody().readAllBytes(), StandardCharsets.UTF_8)));
+                    String html = new String(response.getBody().readAllBytes(), StandardCharsets.UTF_8);
+                    return Optional.of(parseListing(html));
                 });
     }
 

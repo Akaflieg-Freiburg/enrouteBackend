@@ -39,12 +39,12 @@ final class ServiceTestSupport {
         return TestRuns.run(RUN, 12, PARAMETERS, rawValue);
     }
 
-    /** u and v equal the step number at every point, so each step has its own wind speed. */
+    /** All raw values equal the step number, so each step has its own wind speed. */
     static ModelRun stepMarkedRun() {
         var hours = new TreeMap<Instant, EncodedFields>();
         for (int step = 0; step <= 12; step++) {
             Instant validTime = RUN.plus(Duration.ofHours(step));
-            hours.put(validTime, TestRuns.run(validTime, 0, List.of(new WindParameter()), step).hours().firstEntry().getValue());
+            hours.put(validTime, TestRuns.run(validTime, 0, PARAMETERS, step).hours().firstEntry().getValue());
         }
         return new ModelRun("ICON-EU", RUN, TestRuns.GRID, hours);
     }

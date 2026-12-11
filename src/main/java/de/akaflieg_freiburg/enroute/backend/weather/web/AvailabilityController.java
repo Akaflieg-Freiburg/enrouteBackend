@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping(WeatherApi.BASE_PATH)
+@RequestMapping(WeatherApiConstants.BASE_PATH)
 @RequiredArgsConstructor
 public class AvailabilityController implements AvailabilityApi {
 

@@ -85,18 +85,6 @@ paths:
             type: string
             maxLength: 1000
             example: '2026-10-25T10Z..2026-10-25T16Z'
-        - name: parameters
-          in: query
-          required: false
-          description: |
-            Comma-separated list of weather parameters to include.
-            If omitted, all available parameters are returned.
-          style: form
-          explode: false
-          schema:
-            type: array
-            items:
-              $ref: '#/components/schemas/ParameterName'
       responses:
         '200':
           description: Forecast data for the tile.
@@ -107,7 +95,7 @@ paths:
         '400':
           description: |
             Invalid request, for example a malformed tile ID, an invalid time
-            notation, a range whose end is before its start, or an unknown parameter.
+            notation, or a range whose end is before its start.
           content:
             application/problem+json:
               schema:
@@ -175,7 +163,7 @@ components:
           $ref: '#/components/schemas/TimeRange'
         availableParameters:
           type: array
-          description: Parameters that can be requested, with their levels.
+          description: Parameters contained in every tile, with their levels.
           items:
             $ref: '#/components/schemas/ParameterInfo'
         coverage:
@@ -206,7 +194,7 @@ components:
 
     ParameterInfo:
       type: object
-      required: [name, description]
+      required: [name, description, levels]
       properties:
         name:
           $ref: '#/components/schemas/ParameterName'
@@ -217,8 +205,7 @@ components:
         levels:
           type: array
           description: |
-            Levels for which the parameter is available. Only present for parameters
-            that are given per level, such as `wind`. Not present for `cloudCover`,
+            Levels for which the parameter is available. Empty for `cloudCover`,
             which is always given for the low, medium and high cloud layer.
           items:
             $ref: '#/components/schemas/Level'
@@ -272,10 +259,8 @@ components:
 
     GridPoint:
       type: object
-      required: [latitude, longitude]
-      description: |
-        Values at one grid point of the model. Contains one property per requested
-        parameter. Parameters that were not requested are omitted.
+      required: [latitude, longitude, wind, cloudCover]
+      description: Values of all parameters at one grid point of the model.
       properties:
         latitude:
           type: number
@@ -289,7 +274,7 @@ components:
           description: Longitude of the grid point in decimal degrees (WGS84), positive east.
         wind:
           type: array
-          description: Wind at each available level. Present only if `wind` was requested.
+          description: Wind at each available level.
           items:
             $ref: '#/components/schemas/Wind'
         cloudCover:
@@ -327,7 +312,6 @@ components:
       description: |
         Cloud cover of the three cloud layers, in oktas (eighths of the sky covered):
         0 = clear, 1–2 = few, 3–4 = scattered, 5–7 = broken, 8 = overcast.
-        Present only if `cloudCover` was requested.
 
         The layers follow the model's definition, based on pressure: low clouds
         roughly below 2,000 m (about 6,500 ft), medium clouds roughly between

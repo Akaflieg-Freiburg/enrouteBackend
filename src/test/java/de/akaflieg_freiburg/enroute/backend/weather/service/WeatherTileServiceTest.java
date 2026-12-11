@@ -8,12 +8,10 @@ import static de.akaflieg_freiburg.enroute.backend.weather.service.ServiceTestSu
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import de.akaflieg_freiburg.enroute.backend.weather.api.model.ParameterName;
 import de.akaflieg_freiburg.enroute.backend.weather.api.model.TileTimeSlice;
 import de.akaflieg_freiburg.enroute.backend.weather.api.model.WeatherTile;
 import de.akaflieg_freiburg.enroute.backend.weather.store.InMemoryCurrentRunStore;
 import java.time.OffsetDateTime;
-import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class WeatherTileServiceTest {
@@ -24,10 +22,13 @@ class WeatherTileServiceTest {
     void mapsRequestedTimesToSteps() {
         store.publish(stepMarkedRun());
         WeatherTile tile = service("2026-10-25T09:42:00Z")
-                .tile("N47E007", "2026-10-25T09Z,2026-10-25T12Z", List.of(ParameterName.WIND));
+                .tile("N47E007", "2026-10-25T09Z,2026-10-25T12Z");
 
         assertThat(tile.getTimeSlices()).extracting(TileTimeSlice::getValidTime)
-                .containsExactly(OffsetDateTime.parse("2026-10-25T09:00:00Z"), OffsetDateTime.parse("2026-10-25T12:00:00Z"));
+                .containsExactly(
+                        OffsetDateTime.parse("2026-10-25T09:00:00Z"),
+                        OffsetDateTime.parse("2026-10-25T12:00:00Z")
+                );
         assertThat(speedAt(tile, 0)).isEqualTo(speedOfStep(3));
         assertThat(speedAt(tile, 1)).isEqualTo(speedOfStep(6));
     }
@@ -37,9 +38,9 @@ class WeatherTileServiceTest {
         store.publish(run(50));
         var service = service("2026-10-25T09:42:00Z");
 
-        assertThatThrownBy(() -> service.tile("N47E007", "2026-10-25T08Z", null))
+        assertThatThrownBy(() -> service.tile("N47E007", "2026-10-25T08Z"))
                 .isInstanceOf(NotFoundException.class);
-        assertThatThrownBy(() -> service.tile("N47E007", "2026-10-25T09Z..2026-10-25T16Z", null))
+        assertThatThrownBy(() -> service.tile("N47E007", "2026-10-25T09Z..2026-10-25T16Z"))
                 .isInstanceOf(NotFoundException.class);
     }
 
@@ -47,24 +48,24 @@ class WeatherTileServiceTest {
     void tileOutsideCoverageIsNotFound() {
         store.publish(run(50));
 
-        assertThatThrownBy(() -> service("2026-10-25T09:42:00Z").tile("N52E013", "2026-10-25T09Z", null))
+        assertThatThrownBy(() -> service("2026-10-25T09:42:00Z").tile("N52E013", "2026-10-25T09Z"))
                 .isInstanceOf(NotFoundException.class);
     }
 
     @Test
     void invalidRequestIsCheckedBeforeData() {
-        assertThatThrownBy(() -> service("2026-10-25T09:00:00Z").tile("X47E007", "2026-10-25T09Z", null))
+        assertThatThrownBy(() -> service("2026-10-25T09:00:00Z").tile("X47E007", "2026-10-25T09Z"))
                 .isInstanceOf(InvalidRequestException.class);
     }
 
     @Test
-    void returnsOnlyRequestedParameters() {
+    void returnsAllParameters() {
         store.publish(run(50));
         var point = service("2026-10-25T09:00:00Z")
-                .tile("N47E007", "2026-10-25T09Z", List.of(ParameterName.CLOUD_COVER))
+                .tile("N47E007", "2026-10-25T09Z")
                 .getTimeSlices().getFirst().getGridPoints().getFirst();
 
-        assertThat(point.getWind()).isNull();
+        assertThat(point.getWind()).isNotEmpty();
         assertThat(point.getCloudCover().getLow()).isEqualTo(4);
     }
 
@@ -72,7 +73,7 @@ class WeatherTileServiceTest {
     void gridPointsFromSouthWestToNorthEast() {
         store.publish(run(50));
         var points = service("2026-10-25T09:00:00Z")
-                .tile("N47E007", "2026-10-25T09Z", null)
+                .tile("N47E007", "2026-10-25T09Z")
                 .getTimeSlices().getFirst().getGridPoints();
 
         assertThat(points).hasSize(17 * 17);

@@ -8,10 +8,12 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
 /** Finds the newest run whose files are all on the server, relying only on what the server lists. */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class RunFinder {
@@ -34,8 +36,15 @@ public class RunFinder {
     }
 
     private List<Instant> listRuns(DwdVariable variable) {
-        return client.list(variable.runListingPath()).orElse(Set.of()).stream()
-                .flatMap(name -> DwdVariable.parseRunDirectory(name).stream())
+        String path = variable.runListingPath();
+        return client.list(path).orElse(Set.of()).stream()
+                .flatMap(name -> {
+                    Optional<Instant> run = DwdVariable.parseRunDirectory(name);
+                    if (run.isEmpty()) {
+                        log.debug("Skipping {} in {}: not a run directory", name, path);
+                    }
+                    return run.stream();
+                })
                 .toList();
     }
 

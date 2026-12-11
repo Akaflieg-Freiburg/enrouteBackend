@@ -25,11 +25,12 @@ class TileIdTest {
     @ParameterizedTest
     @ValueSource(strings = {"N47E007", "S01W024", "N00E000", "S90W180", "N89E179"})
     void formatsCanonically(String id) {
-        assertThat(TileId.parse(id).toString()).isEqualTo(id);
+        assertThat(TileId.parse(id)).hasToString(id);
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "N47E7", "n47e007", "N47E0077", "X47E007", "N90E000", "N47E180", "S00E007", "N47W000", "S91E000"})
+    @ValueSource(strings = {"", "N47E7", "n47e007", "N47E0077", "X47E007",
+        "N90E000", "N47E180", "S00E007", "N47W000", "S91E000"})
     void rejectsInvalidIds(String id) {
         assertThatIllegalArgumentException().isThrownBy(() -> TileId.parse(id));
     }

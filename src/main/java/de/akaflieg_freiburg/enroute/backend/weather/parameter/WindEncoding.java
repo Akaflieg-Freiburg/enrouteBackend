@@ -1,18 +1,17 @@
 package de.akaflieg_freiburg.enroute.backend.weather.parameter;
 
+import lombok.experimental.UtilityClass;
 import org.jspecify.annotations.Nullable;
 
 /**
  * One-byte encoding of wind. Speed in steps of 0.5 m/s (0–127.5 m/s). Direction in tens of
  * degrees, 1–36 with 36 = north, 0 = calm. Calm means the speed rounds to 0.
  */
-public final class WindEncoding {
+@UtilityClass
+public class WindEncoding {
 
     private static final int MAX_SPEED_STEPS = 255;
     private static final int CALM = 0;
-
-    private WindEncoding() {
-    }
 
     public static byte encodeSpeed(double u, double v) {
         return (byte) speedSteps(u, v);

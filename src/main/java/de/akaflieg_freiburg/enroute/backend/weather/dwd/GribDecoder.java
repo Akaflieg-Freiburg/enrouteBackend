@@ -3,12 +3,12 @@ package de.akaflieg_freiburg.enroute.backend.weather.dwd;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Instant;
+import org.springframework.stereotype.Component;
 import ucar.nc2.Attribute;
 import ucar.nc2.NetcdfFile;
 import ucar.nc2.NetcdfFiles;
 import ucar.nc2.Variable;
 import ucar.nc2.time.CalendarDateUnit;
-import org.springframework.stereotype.Component;
 
 /**
  * Decodes ICON GRIB2 files from DWD with NetCDF-Java. Each file holds one field on the DWD grid

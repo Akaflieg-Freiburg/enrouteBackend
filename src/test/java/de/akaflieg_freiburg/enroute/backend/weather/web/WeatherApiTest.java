@@ -75,30 +75,29 @@ class WeatherApiTest {
         assertThat(result).hasStatusOk();
         assertMatchesSchema("/availability", result);
         assertThat(result).bodyJson().extractingPath("$.availableTimes.from").isEqualTo("2026-10-25T09:00:00Z");
-        assertThat(result).bodyJson().extractingPath("$.availableParameters[1]").asMap().doesNotContainKey("levels");
+        assertThat(result).bodyJson().extractingPath("$.availableParameters[1].levels").asArray().isEmpty();
     }
 
     @Test
-    void calmWindHasNullDirectionAndUnrequestedParametersAreOmitted() throws Exception {
+    void calmWindHasNullDirection() throws Exception {
         store.publish(TestRuns.run(RUN, 12, parameters, 0));
 
-        MvcTestResult result = mvc.get().uri(TILE + "2026-10-25T09Z?parameters=wind").exchange();
+        MvcTestResult result = mvc.get().uri(TILE + "2026-10-25T09Z").exchange();
 
         assertThat(result).hasStatusOk();
         assertMatchesSchema("/tiles/N47E007/times/2026-10-25T09Z", result);
-        String body = result.getResponse().getContentAsString();
-        assertThat(body).contains("\"windDirection\":null").doesNotContain("cloudCover");
+        assertThat(result.getResponse().getContentAsString()).contains("\"windDirection\":null");
     }
 
     @Test
-    void onlyCloudCover() throws Exception {
+    void everyGridPointHasAllParameters() {
         store.publish(TestRuns.run(RUN, 12, parameters, 50));
 
-        MvcTestResult result = mvc.get().uri(TILE + "2026-10-25T09Z?parameters=cloudCover").exchange();
+        MvcTestResult result = mvc.get().uri(TILE + "2026-10-25T09Z").exchange();
 
         assertThat(result).hasStatusOk();
+        assertThat(result).bodyJson().extractingPath("$.timeSlices[0].gridPoints[0].wind").asArray().isNotEmpty();
         assertThat(result).bodyJson().extractingPath("$.timeSlices[0].gridPoints[0].cloudCover.low").isEqualTo(4);
-        assertThat(result.getResponse().getContentAsString()).doesNotContain("\"wind\"");
     }
 
     @Test
@@ -109,7 +108,6 @@ class WeatherApiTest {
         assertProblem("/weather-api/v1/tiles/S00E007/times/2026-10-25T09Z", HttpStatus.BAD_REQUEST);
         assertProblem(TILE + "0..6", HttpStatus.BAD_REQUEST);
         assertProblem(TILE + "2026-10-25T12Z..2026-10-25T09Z", HttpStatus.BAD_REQUEST);
-        assertProblem(TILE + "2026-10-25T09Z?parameters=ceiling", HttpStatus.BAD_REQUEST);
     }
 
     @Test

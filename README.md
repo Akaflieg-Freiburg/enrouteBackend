@@ -45,12 +45,12 @@ Base path `/weather-api/v1`:
 | `GET /tiles/N47E007/times/2026-11-28T13Z` | One tile, one time |
 | `GET /tiles/N47E007/times/2026-11-28T13Z..2026-11-28T19Z` | Range, every full hour, inclusive |
 | `GET /tiles/N47E007/times/2026-11-28T13Z,2026-11-28T16Z` | List |
-| `…?parameters=wind,cloudCover` | Only selected parameters |
 
 Tiles are 1° × 1°, named after their south-west corner. Only tiles completely inside the covered
 area are served. Times are full hours in UTC: the current hour up to 6 hours ahead.
 
 Health: `GET /actuator/health` (always `UP`, shows the loaded model run).
+Metrics: `GET /actuator/prometheus`. No other actuator endpoints are exposed.
 
 **Swagger UI:** http://localhost:8080/swagger-ui.html – shows `weather-api.yaml` and sends requests
 to the running server ("Try it out"). The YAML file itself is served at
@@ -92,6 +92,12 @@ temporary Docker container. `AREA` and `LAST_STEP` can be overridden by environm
 
 Tests annotated with `@WithDwdMock` start the WireMock mock with Testcontainers by themselves (one
 container per test run). All other tests run without Docker.
+
+`./gradlew check` runs the tests and Checkstyle (rules in `config/checkstyle/checkstyle.xml`, matched
+to the existing code: e.g. no `*` imports, one sorted import block, at most 120 characters per line).
+
+GitHub Actions runs `./gradlew check` on every pull request and every push to `main`
+(`.github/workflows/test.yml`). If it fails, the test and Checkstyle reports are attached to the run.
 
 `RegridderDwdComparisonTest` compares our regridding with the regular grid DWD published until
 November 2026. Its fixtures in `src/test/resources/regrid/` were

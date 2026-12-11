@@ -1,6 +1,6 @@
 package de.akaflieg_freiburg.enroute.backend.weather.service;
 
-import static de.akaflieg_freiburg.enroute.backend.weather.service.ApiMapping.utc;
+import static de.akaflieg_freiburg.enroute.backend.weather.service.ApiConversions.utc;
 
 import de.akaflieg_freiburg.enroute.backend.weather.api.model.BoundingBox;
 import de.akaflieg_freiburg.enroute.backend.weather.api.model.ParameterInfo;
@@ -28,7 +28,7 @@ public class AvailabilityService {
     public WeatherAvailability availability() {
         WeatherSnapshot snapshot = snapshots.current();
         return new WeatherAvailability(
-                ApiMapping.source(),
+                ApiConversions.source(),
                 snapshot.run().model(),
                 utc(snapshot.run().runTime()),
                 new TimeRange(utc(snapshot.firstAvailableHour()), utc(snapshot.lastAvailableHour())),
@@ -45,12 +45,11 @@ public class AvailabilityService {
         if (south >= north || west >= east) {
             return List.of();
         }
-        return List.of(ApiMapping.boundingBox(new GeoBox(south, west, north, east)));
+        return List.of(ApiConversions.boundingBox(new GeoBox(south, west, north, east)));
     }
 
     private static ParameterInfo parameterInfo(WeatherParameter parameter) {
-        var info = new ParameterInfo(parameter.name(), parameter.description());
-        info.setLevels(parameter.levels().isEmpty() ? null : parameter.levels().stream().map(VerticalLevel::toApi).toList());
-        return info;
+        return new ParameterInfo(parameter.name(), parameter.description(),
+                parameter.levels().stream().map(VerticalLevel::toApi).toList());
     }
 }
