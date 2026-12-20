@@ -113,7 +113,8 @@ to the existing code: e.g. no `*` imports, one sorted import block, at most 120 
 
 GitHub Actions runs `./gradlew check` on every pull request and every push to `main`
 (`.github/workflows/ci.yml`). If it fails, the test and Checkstyle reports are attached to the run.
-Only when it passes is the Docker image built.
+Only when it passes is the Docker image built. Before it is pushed, a smoke test starts the amd64
+image with the importer off and expects `/actuator/health` to be UP.
 
 `RegridderDwdComparisonTest` compares our regridding with the regular grid DWD published until
 November 2026. Its fixtures in `src/test/resources/regrid/` were
