@@ -35,6 +35,21 @@ Until the first run is processed, the API answers `503`. The import is checked r
 then every 15 minutes. Memory for all of Europe is about 210 MB per run, and two runs exist briefly
 while switching, so start with at least `-Xmx1g`.
 
+### Docker image
+
+```sh
+docker build -t enroute-backend .
+docker run --rm -p 8080:8080 --memory=1536m enroute-backend
+```
+
+The image uses Eclipse Temurin 25 (JRE) and runs as a non-root user. The JVM takes 75 % of the
+container's memory limit as heap, so give the container at least 1.5 GB.
+
+CI publishes images for `linux/amd64` and `linux/arm64` under one tag to
+`ghcr.io/akaflieg-freiburg/enroute-backend`: `main` for the newest commit on `main`, `1.2.3` for a
+tag `v1.2.3`, `latest` for the most recently pushed release (pre-releases such as `v1.3.0-rc.1`
+excluded), and `sha-<commit>` for every build. Pull requests only build the image.
+
 ## API
 
 Base path `/weather-api/v1`:
@@ -97,7 +112,9 @@ container per test run). All other tests run without Docker.
 to the existing code: e.g. no `*` imports, one sorted import block, at most 120 characters per line).
 
 GitHub Actions runs `./gradlew check` on every pull request and every push to `main`
-(`.github/workflows/test.yml`). If it fails, the test and Checkstyle reports are attached to the run.
+(`.github/workflows/ci.yml`). If it fails, the test and Checkstyle reports are attached to the run.
+Only when it passes is the Docker image built. Before it is pushed, a smoke test starts the amd64
+image with the importer off and expects `/actuator/health` to be UP.
 
 `RegridderDwdComparisonTest` compares our regridding with the regular grid DWD published until
 November 2026. Its fixtures in `src/test/resources/regrid/` were

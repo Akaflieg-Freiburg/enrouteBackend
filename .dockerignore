@@ -1,0 +1,13 @@
+# Only what the image build needs; the Dockerfile copies explicitly anyway.
+.git
+.github
+.gradle
+.idea
+*.iml
+build
+config
+docs
+mock
+research
+scripts
+src/test
