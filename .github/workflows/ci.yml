@@ -53,7 +53,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Emulates arm64 for the only RUN step of the runtime stage; the JAR is built natively.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      # Built here with the Gradle cache: inside Docker every build downloaded all dependencies
+      # again and was rejected by Maven Central (429).
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew bootJar
+
+      # Emulates arm64 for the only RUN step of the runtime stage; the JAR is extracted natively.
       - uses: docker/setup-qemu-action@v4
       - uses: docker/setup-buildx-action@v4
 
