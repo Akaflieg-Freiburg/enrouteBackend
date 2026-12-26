@@ -114,7 +114,8 @@ Other endpoints:
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs on every pull request,
 every push to `main` and every version tag (`v1.2.3`):
 
-1. `./gradlew check`. If it fails, the test and Checkstyle reports are attached to the run.
+1. `./gradlew check` ([`test.yml`](.github/workflows/test.yml), shared with the release). If it fails,
+   the test and Checkstyle reports are attached to the run.
 2. Only if it passes: build the JAR and the image. A smoke test starts the amd64 image with the
    importer off and expects `/actuator/health` to be UP.
 3. Push images for `linux/amd64` and `linux/arm64` under one tag to
@@ -130,8 +131,9 @@ every push to `main` and every version tag (`v1.2.3`):
 
 [`.github/workflows/release.yml`](.github/workflows/release.yml), started by hand: Actions → Release →
 Run workflow, on `main`. [semantic-release](https://semantic-release.gitbook.io/) derives the version
-from the [conventional commits](https://www.conventionalcommits.org/) since the last tag, creates the
-tag and a GitHub Release with the notes, then starts `ci.yml` on the tag to build the image.
+from the [conventional commits](https://www.conventionalcommits.org/) since the last tag. Only if the
+tests pass, it creates the tag and a GitHub Release with the notes, then starts `ci.yml` on the tag to
+build the image.
 
 - **Dry run** is ticked by default: it only shows the next version and the notes in the log.
 - `feat:` → minor, `fix:`/`perf:` → patch, `!` or `BREAKING CHANGE` → major. Other types (`chore:`,

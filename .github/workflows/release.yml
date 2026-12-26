@@ -10,18 +10,24 @@ on:
         default: true
 
 permissions:
-  contents: write
-  # For starting ci.yml on the new tag.
-  actions: write
+  contents: read
 
 concurrency:
   group: release
   cancel-in-progress: false
 
 jobs:
-  release:
+  test:
     if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/test.yml
+
+  release:
+    needs: test
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      # For starting ci.yml on the new tag.
+      actions: write
     timeout-minutes: 10
     steps:
       # The full history: the version is derived from all commits since the last tag.
