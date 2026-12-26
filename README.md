@@ -116,16 +116,20 @@ every push to `main` and every version tag (`v1.2.3`):
 
 1. `./gradlew check` ([`test.yml`](.github/workflows/test.yml), shared with the release). If it fails,
    the test and Checkstyle reports are attached to the run.
-2. Only if it passes: build the JAR and the image. A smoke test starts the amd64 image with the
-   importer off and expects `/actuator/health` to be UP.
+2. Only if it passes, and only for version tags or a manual start (Actions → CI → Run workflow, pick
+   the branch): build the JAR and the image. A smoke test starts the amd64 image with the importer
+   off and expects `/actuator/health` to be UP.
 3. Push images for `linux/amd64` and `linux/arm64` under one tag to
-   `ghcr.io/akaflieg-freiburg/enroute-backend`. Pull requests only build.
+   `ghcr.io/akaflieg-freiburg/enroute-backend`, for `main` and version tags only. Other branches are
+   only built.
 
-| Event | Image tags |
-|---|---|
-| Push to `main` | `main`, `sha-<commit>` |
-| Tag `v1.2.3` | `1.2.3`, `latest`, `sha-<commit>` |
-| Pre-release tag `v1.3.0-rc.1` | `1.3.0-rc.1`, `sha-<commit>` (no `latest`) |
+| Event | Image | Tags |
+|---|---|---|
+| Pull request, push to `main` | not built | – |
+| Manual run on `main` | pushed | `main`, `sha-<commit>` |
+| Manual run on another branch | built, not pushed | – |
+| Tag `v1.2.3` (also from the release workflow) | pushed | `1.2.3`, `latest`, `sha-<commit>` |
+| Pre-release tag `v1.3.0-rc.1` | pushed | `1.3.0-rc.1`, `sha-<commit>` (no `latest`) |
 
 ### Release
 
