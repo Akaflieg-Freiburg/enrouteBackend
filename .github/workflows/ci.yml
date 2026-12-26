@@ -40,8 +40,7 @@ jobs:
           distribution: temurin
           java-version: '25'
 
-      # Built here with the Gradle cache: inside Docker every build downloaded all dependencies
-      # again and was rejected by Maven Central (429).
+      # Outside Docker, so the Gradle cache is reused; fresh downloads hit Maven Central's rate limit.
       - uses: gradle/actions/setup-gradle@v6
       - run: ./gradlew bootJar
 
@@ -72,7 +71,7 @@ jobs:
 
       - name: Container logs
         if: failure()
-        run: docker logs smoke
+        run: docker logs smoke || true
 
       - if: env.PUSH == 'true'
         uses: docker/login-action@v4
@@ -81,7 +80,6 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Branch name (main) or version (1.2.3, plus latest), and the commit SHA.
       - id: meta
         uses: docker/metadata-action@v6
         with:
