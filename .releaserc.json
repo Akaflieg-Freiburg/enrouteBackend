@@ -3,12 +3,7 @@
   "tagFormat": "v${version}",
   "plugins": [
     ["@semantic-release/commit-analyzer", { "preset": "conventionalcommits" }],
-    ["@semantic-release/release-notes-generator", {
-      "preset": "conventionalcommits",
-      "writerOpts": {
-        "commitPartial": "* {{#if scope}}**{{scope}}:** {{/if}}{{subject}}{{#each references}} (#{{this.issue}}){{/each}}\n"
-      }
-    }],
+    ["@semantic-release/release-notes-generator", { "preset": "conventionalcommits" }],
     ["@semantic-release/github", {
       "successComment": false,
       "failComment": false,
