@@ -5,6 +5,8 @@ on:
     branches: [main]
     tags: ['v[0-9]*']
   pull_request:
+  # Started by release.yml on the new tag.
+  workflow_dispatch:
 
 permissions:
   contents: read

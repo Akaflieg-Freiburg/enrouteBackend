@@ -12,6 +12,7 @@ API is the **weather API**: it regularly loads ICON-EU forecasts from the Deutsc
 - [Development](#development)
   - [Tests and Checkstyle](#tests-and-checkstyle)
   - [CI](#ci)
+  - [Release](#release)
   - [Mock data](#mock-data)
   - [Structure](#structure)
 - [Further documentation](#further-documentation)
@@ -124,6 +125,18 @@ every push to `main` and every version tag (`v1.2.3`):
 | Push to `main` | `main`, `sha-<commit>` |
 | Tag `v1.2.3` | `1.2.3`, `latest`, `sha-<commit>` |
 | Pre-release tag `v1.3.0-rc.1` | `1.3.0-rc.1`, `sha-<commit>` (no `latest`) |
+
+### Release
+
+[`.github/workflows/release.yml`](.github/workflows/release.yml), started by hand: Actions → Release →
+Run workflow, on `main`. [semantic-release](https://semantic-release.gitbook.io/) derives the version
+from the [conventional commits](https://www.conventionalcommits.org/) since the last tag, creates the
+tag and a GitHub Release with the notes, then starts `ci.yml` on the tag to build the image.
+
+- **Dry run** is ticked by default: it only shows the next version and the notes in the log.
+- `feat:` → minor, `fix:`/`perf:` → patch, `!` or `BREAKING CHANGE` → major. Other types (`chore:`,
+  `ci:`, `docs:` …) cause no release. With squash merges, the PR title is the commit message.
+- Configuration: [`.releaserc.json`](.releaserc.json). The first release is `v1.0.0`.
 
 ### Mock data
 

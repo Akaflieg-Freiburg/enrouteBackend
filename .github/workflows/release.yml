@@ -1,0 +1,56 @@
+name: Release
+
+# Started by hand: Actions → Release → Run workflow. Dry run first to see the version and notes.
+on:
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Only show the next version and the release notes
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  # For starting ci.yml on the new tag.
+  actions: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The full history: the version is derived from all commits since the last tag.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      - name: semantic-release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >
+          npx --yes
+          -p semantic-release@26
+          -p conventional-changelog-conventionalcommits@10
+          semantic-release ${{ inputs.dry-run && '--dry-run' || '' }}
+
+      # A tag pushed with GITHUB_TOKEN starts no workflow, so the image build is started explicitly.
+      - name: Build release image
+        if: ${{ !inputs.dry-run }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag=$(git tag --points-at HEAD --list 'v*')
+          if [ -n "$tag" ]; then
+            gh workflow run ci.yml --ref "$tag"
+          else
+            echo "No release, so no image to build"
+          fi
