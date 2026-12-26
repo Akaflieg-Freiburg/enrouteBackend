@@ -151,6 +151,7 @@ Package `de.akaflieg_freiburg.enroute.backend.weather`:
 | `store` | `ModelRun` with its `EncodedFields` per hour, and `CurrentRunStore` (`InMemoryCurrentRunStore`) |
 | `importer` | `ImportScheduler` → `RunUpdater` → `RunFinder` (newest complete run) and `RunProcessor` (download, regrid, encode) |
 | `dwd` | DWD client, paths, GRIB2 decoding into `DwdField`s with NetCDF-Java |
+| `config` | `WeatherProperties` (the `weather.*` settings), UTC `Clock` |
 | `grid` | `DwdGrid` (DWD's triangle cells), `LatLonGrid` (the grid we serve), `SubGrid`, `Regridder`, tile IDs |
 
 Adding a parameter (e.g. `ceiling`): add it to `ParameterName` and `GridPoint` in the YAML file, then
@@ -158,8 +159,7 @@ write a new `WeatherParameter` component.
 
 ## Further documentation
 
-- [`docs/enroute-wetter-backend-spec.md`](docs/enroute-wetter-backend-spec.md): requirements and
-  background (German)
+- [`docs/architecture.md`](docs/architecture.md): design decisions, storage format, memory, roadmap
 - [`docs/dwd-data-model.md`](docs/dwd-data-model.md): how the DWD data is organised
 
 ## Data source and license
