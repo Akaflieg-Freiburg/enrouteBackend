@@ -20,10 +20,8 @@ jobs:
           distribution: temurin
           java-version: '25'
 
-      # Caches Gradle and dependencies between runs.
       - uses: gradle/actions/setup-gradle@v6
 
-      # Tests and Checkstyle.
       - run: ./gradlew check
 
       - name: Upload reports
